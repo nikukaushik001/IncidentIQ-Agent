@@ -386,13 +386,22 @@ def run_investigation(
             {"role": "user", "content": "Investigate the loaded logs using your tools and produce the incident report."},
         ]
         for _ in range(12):
-            resp = client.chat.completions.create(
-                model=groq_model,
-                messages=messages,
-                tools=groq_tools,
-                tool_choice="auto",
-                max_tokens=2000,
-            )
+            resp = None
+            for attempt in range(3):
+                try:
+                    resp = client.chat.completions.create(
+                        model=groq_model,
+                        messages=messages,
+                        tools=groq_tools,
+                        tool_choice="auto",
+                        max_tokens=1024,
+                    )
+                    break
+                except Exception as exc:
+                    if ("429" in str(exc) or "rate_limit" in str(exc).lower()) and attempt < 2:
+                        time.sleep(2.5)
+                        continue
+                    raise
             msg = resp.choices[0].message
             if msg.content:
                 final_text = msg.content

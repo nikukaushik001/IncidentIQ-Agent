@@ -59,7 +59,7 @@
       width: 48px;
       height: 48px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #ef4444, #9333ea);
+      background: linear-gradient(135deg, #991b1b, #5b21b6);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -284,6 +284,42 @@
       background: rgba(124, 58, 237, 0.38);
       border-color: #a78bfa;
     }
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      margin-top: 4px;
+      background: #1c202c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-width: 170px;
+      z-index: 60;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    .dropdown-menu button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      padding: 9px 12px;
+    }
+    .dropdown-menu button:hover {
+      background: rgba(124, 58, 237, 0.25);
+    }
+    @media print {
+      body { background: #fff; color: #111; }
+      .sticky-head, .grid > .card:first-child, #exportBtns, #hitlBox, .pipeline { display: none !important; }
+      .grid { display: block; }
+      .card, .report { border: none; background: #fff; color: #111; padding: 0; }
+      .report h2 { color: #991b1b; }
+    }
   </style>
 </head>
 
@@ -338,7 +374,13 @@
           <div class="meta" id="metaInfo" style="margin-bottom:0;"></div>
           <div id="exportBtns" style="display:none; gap:6px;">
             <button class="export-btn" onclick="copyReport()">📋 Copy Report</button>
-            <button class="export-btn" onclick="downloadReport()">⬇ Download Report (.md)</button>
+            <div class="dropdown">
+              <button class="export-btn" onclick="toggleDownloadMenu()">⬇ Download ▾</button>
+              <div class="dropdown-menu" id="downloadMenu">
+                <button onclick="downloadReport(); toggleDownloadMenu();">📄 Markdown (.md)</button>
+                <button onclick="downloadPDF(); toggleDownloadMenu();">📑 PDF (.pdf)</button>
+              </div>
+            </div>
           </div>
         </div>
         <div id="traceBox" style="margin-bottom:14px;"></div>
@@ -505,6 +547,16 @@
       a.download = `incident-report-${new Date().toISOString().slice(0, 10)}.md`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    function toggleDownloadMenu() {
+      const m = document.getElementById("downloadMenu");
+      m.style.display = m.style.display === "block" ? "none" : "block";
+    }
+
+    function downloadPDF() {
+      if (!lastReport) return;
+      window.print();
     }
   </script>
 </body>
