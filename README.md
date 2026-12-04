@@ -1,10 +1,10 @@
-# IncidentIQ — Autonomous Incident Investigator Agent
+# 🚨 IncidentIQ — Autonomous Incident Investigator Agent
 
 **IncidentIQ** is an Agentic AI system that automates on-call log triage. It investigates production logs using a multi-step **tool-calling (ReAct) loop**, identifies the root cause with exact line-number evidence, and drafts a remediation plan for **Human-in-the-Loop** approval.
 
 ---
 
-## Key Capabilities
+## ✨ Key Capabilities
 
 - **Autonomous Root-Cause Analysis:** Runs a structured 5-step investigation (`Read Logs` → `Find Errors` → `Check Changes` → `Explain Cause` → `Approve Fix`).
 - **Evidence-Grounded Output:** Cites exact log line numbers and correlates recent deployments or configuration changes before proposing a fix.
@@ -15,7 +15,7 @@
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 
 1. **Install dependencies:**
    ```bash
@@ -41,7 +41,7 @@
 
 ---
 
-## Evaluation
+## 🧪 Evaluation
 
 Run the automated evaluation suite to verify root-cause accuracy across 3 incident scenarios:
 ```bash
