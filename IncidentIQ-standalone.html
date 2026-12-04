@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IncidentIQ – Incident Investigator Agent</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#14171f;--mut:#5b6475;--line:#dde1ea;--acc:#dc2626;--ok:#4f46e5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1117;--card:#171b24;--ink:#eceff6;--mut:#9aa3b5;--line:#2a3040;--acc:#f87171;--ok:#818cf8}}
+:root[data-theme="dark"]{--bg:#0e1117;--card:#171b24;--ink:#eceff6;--mut:#9aa3b5;--line:#2a3040;--acc:#f87171;--ok:#818cf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px 14px 40px}h1{font-size:21px;margin:0}.sub{color:var(--mut);margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+button{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--ok);color:#fff}
+button:disabled{opacity:.5;cursor:wait}button.g{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:13px;padding:7px 10px}
+.meta{font-size:13px;color:var(--mut)}
+.tool{font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;border-left:3px solid var(--ok);padding:4px 8px;margin:6px 0;color:var(--mut);word-break:break-word}.tool b{color:var(--ok)}
+.ans{white-space:pre-wrap;line-height:1.65}.ans h4{margin:12px 0 4px;color:var(--acc)}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}.bar .l{width:60px;flex:none}.bar .t{flex:1;background:var(--bg);border-radius:5px;height:14px}.bar .f{height:14px;border-radius:5px;background:var(--acc)}.bar .v{width:30px;text-align:right}
+.err{color:#dc2626}
+body{background:radial-gradient(900px 300px at 50% -80px,rgba(220,38,38,.14),transparent),var(--bg)}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:6px}.logo{font-size:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#dc2626,#4f46e5)}
+h1{font-size:26px;letter-spacing:-.3px}.tag{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.8px}
+.card{box-shadow:0 2px 10px rgba(0,0,0,.05)}button:not(.g){background:linear-gradient(135deg,#dc2626,#4f46e5);box-shadow:0 2px 8px rgba(220,38,38,.3)}button:not(.g):hover{filter:brightness(1.08)}
+.loop{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.loop span{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}.loop .act{border-color:var(--acc);color:var(--acc);font-weight:700}.loop .done{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans{font-size:15.5px}.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.kpi{flex:1;min-width:100px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mut)}.tool{background:rgba(79,70,229,.06);border-radius:0 8px 8px 0}
+</style></head><body><div class="wrap">
+<div class="brand"><span class="logo">🚨</span><div><h1>IncidentIQ</h1><div class="tag">AI Incident Investigator Agent</div></div></div>
+<p class="sub">Paste production logs. The agent investigates like an on-call engineer: checks stats, searches errors, reads context, then reports root cause, fix and a ticket. (Saves 30–60 min of log digging.)</p>
+
+<div class="card">
+  <div class="row" style="margin-bottom:8px"><span class="meta" id="ds"></span><button class="g" id="ex">Sample 1: DB pool exhausted</button><button class="g" id="ex2">Sample 2: Memory leak</button></div>
+  <div class="kpis" id="kpis"></div><textarea id="logs" placeholder="Paste logs here: 2026-12-04 10:41:05 ERROR payment-api message..."></textarea>
+  <div class="row" style="margin-top:8px"><button id="go">Investigate Incident</button></div>
+</div>
+
+<div class="card" id="rc" style="display:none">
+  <div class="meta">Errors per minute</div><div id="chart"></div>
+  <div class="loop" id="loop"><span>1 Plan</span><span>2 Act (tools)</span><span>3 Observe</span><span>4 Report</span></div><div class="meta" style="margin:10px 0 4px">Agent investigation (live)</div><div id="trace"></div>
+  <div class="ans" id="ans" style="margin-top:10px"></div>
+  <div class="meta" id="tm" style="margin-top:8px"></div><button class="g" id="cp" style="margin-top:8px">Copy report</button>
+</div>
+</div>
+<script>
+/* Standalone mode: calls Anthropic API directly from the browser (local demo only). */
+const MODEL="claude-sonnet-5-5";
+function getKey(){let k=sessionStorage.getItem("anthropic_key");if(!k){k=window.prompt("Paste your Anthropic API key (stays in this tab only):");if(k)sessionStorage.setItem("anthropic_key",k.trim())}return k}
+async function claudeSample(promptText,opts){
+  const KEY=getKey();if(!KEY)throw new Error("API key missing");
+  const tools=opts.tools||[];const msgs=[{role:"user",content:promptText}];
+  for(let i=0;i<12;i++){
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":KEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:MODEL,max_tokens:2000,tools:tools.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema})),messages:msgs})});
+    const d=await res.json();
+    if(d.error){sessionStorage.removeItem("anthropic_key");throw new Error(d.error.message)}
+    msgs.push({role:"assistant",content:d.content});
+    const text=d.content.filter(b=>b.type==="text").map(b=>b.text).join("\n");
+    if(opts.onText)opts.onText({text});
+    const uses=d.content.filter(b=>b.type==="tool_use");
+    if(!uses.length)return{text};
+    const results=[];
+    for(const u of uses){const t=tools.find(x=>x.name===u.name);let out;try{out=JSON.stringify(await t.execute(u.input))}catch(e){out="Error: "+e.message}results.push({type:"tool_result",tool_use_id:u.id,content:out})}
+    msgs.push({role:"user",content:results});
+  }
+  return{text:"Stopped: too many steps."};
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function sampleLogs(){
+  const L=[];let s=3;const r=()=>(s=(s*9301+49297)%233280)/233280;
+  const sv=["checkout-service","payment-api","inventory-svc","auth-service"];
+  const pad=n=>String(n).padStart(2,"0");
+  L.push("2026-12-04 10:30:00 INFO  deploy-bot Released checkout-service v2.14.0 (config: db.pool.max=5, was 50)");
+  for(let m=31;m<=45;m++){
+    const bad=m>=38,n=bad?5:2+Math.floor(r()*2);
+    for(let i=0;i<n;i++){
+      const t=`2026-12-04 10:${pad(m)}:${pad(Math.floor(r()*59))}`;const x=sv[Math.floor(r()*4)];
+      if(bad&&i<3){const k=i%3;
+        L.push(k===0?`${t} ERROR checkout-service HikariPool-1 - Connection is not available, request timed out after 30000ms`:
+        k===1?`${t} WARN  db-pool Connection pool usage at ${95+Math.floor(r()*5)}% (5/5 active)`:
+        `${t} ERROR payment-api Timeout after 30000ms calling /v1/charge (caller waiting on checkout-service)`)}
+      else L.push(`${t} INFO  ${x} request ok in ${50+Math.floor(r()*200)}ms`);
+    }
+  }
+  L.push("2026-12-04 10:45:30 ERROR checkout-service 112 requests failed in last 60s");
+  L.sort();return L.join("\n");
+}
+function parse(t){return t.split(/\r?\n/).filter(x=>x.trim()).map((raw,i)=>{const m=raw.match(/^(\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d)\S*\s+(\w+)\s+(\S+)\s+(.*)$/);return m?{n:i+1,ts:m[1],level:m[2].toUpperCase(),svc:m[3],msg:m[4],raw}:{n:i+1,ts:"",level:"?",svc:"?",msg:raw,raw}})}
+let L=[];
+$("ex2").onclick=()=>{const p=n=>String(n).padStart(2,"0");const a=["2026-12-04 09:00:05 INFO  deploy-bot Released recommender-svc v3.2.1 (added in-memory cache, no TTL / no size limit)"];for(let m=1;m<=28;m++){const h=41+m*2,t=`2026-12-04 09:${p(m*2)}:10`;a.push(`${t} INFO  recommender-svc heap usage ${h}% request ok`);if(h>85)a.push(`${t} WARN  recommender-svc GC pause 1${h}ms, heap ${h}%`);if(h>93)a.push(`${t} ERROR recommender-svc java.lang.OutOfMemoryError: Java heap space`)}a.push("2026-12-04 09:58:00 ERROR k8s-controller recommender-svc pod restarted (OOMKilled)");$("logs").value=a.join("\n");upd()};
+$("ex").onclick=()=>{$("logs").value=sampleLogs();upd()};
+function upd(){L=parse($("logs").value);$("ds").textContent=L.length?L.length+" log lines loaded":"";const e=L.filter(x=>x.level==="ERROR").length,w=L.filter(x=>x.level==="WARN").length,s=new Set(L.map(x=>x.svc)).size;$("kpis").innerHTML=L.length?[["Log lines",L.length],["Errors",e],["Warnings",w],["Services",s]].map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join(""):""}
+$("logs").oninput=upd;
+function count(k){const o={};L.forEach(x=>o[x[k]]=(o[x[k]]||0)+1);return o}
+function perMin(){const o={};L.filter(x=>x.level==="ERROR").forEach(x=>{const k=x.ts.slice(11,16);o[k]=(o[k]||0)+1});return o}
+function chart(){const o=perMin(),ks=Object.keys(o).sort(),mx=Math.max(...Object.values(o),1);
+  $("chart").innerHTML=ks.length?ks.map(k=>`<div class="bar"><div class="l">${k}</div><div class="t"><div class="f" style="width:${o[k]/mx*100}%"></div></div><div class="v">${o[k]}</div></div>`).join(""):"<span class='meta'>No ERROR lines found.</span>"}
+function setLoop(n){[...$("loop").children].forEach((e,i)=>e.className=i<n?"done":i===n?"act":"")}
+function trace(n,i,res){setLoop(2);const d=document.createElement("div");d.className="tool";d.innerHTML=`<b>🔧 ${n}</b>(${esc(JSON.stringify(i))}) → ${esc(JSON.stringify(res)).slice(0,240)}`;$("trace").appendChild(d)}
+function md(t){return esc(t).replace(/^#+ (.*)$/gm,"<h4>$1</h4>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+let busy=false;
+async function run(){
+  upd();if(!L.length){$("rc").style.display="block";$("ans").innerHTML='<span class="err">Paste logs or load the sample first.</span>';return}
+  if(busy)return;
+  let sample=null;try{sample=claudeSample}catch(e){}
+  if(!sample){$("rc").style.display="block";$("ans").innerHTML='<span class="err">API key missing or invalid. Refresh and paste a valid Anthropic API key.</span>';return}
+  busy=true;$("go").disabled=true;$("rc").style.display="block";$("trace").innerHTML="";$("ans").textContent="Agent investigating...";$("tm").textContent="";chart();
+  const t0=Date.now();setLoop(0);
+  const tools=[
+   {name:"log_stats",description:"Overview: counts by level and service, time range, and errors per minute. Call first.",inputSchema:{type:"object",properties:{}},
+    execute:()=>{const r={total:L.length,from:L[0].ts,to:L[L.length-1].ts,by_level:count("level"),by_service:count("svc"),errors_per_minute:perMin()};trace("log_stats",{},{total:r.total,by_level:r.by_level});return r}},
+   {name:"search_logs",description:"Search log lines by keyword (case-insensitive) with optional level and service filter. Returns line numbers.",
+    inputSchema:{type:"object",properties:{keyword:{type:"string"},level:{type:"string"},service:{type:"string"},limit:{type:"number"}}},
+    execute:i=>{let d=L;if(i.level)d=d.filter(x=>x.level===i.level.toUpperCase());if(i.service)d=d.filter(x=>x.svc===i.service);if(i.keyword)d=d.filter(x=>x.raw.toLowerCase().includes(i.keyword.toLowerCase()));const res=d.slice(0,i.limit||12).map(x=>({line:x.n,text:x.raw}));trace("search_logs",i,res.length+" matches");return{total_matches:d.length,lines:res}}},
+   {name:"get_context",description:"Get lines around a line number (to see what happened just before an error, e.g. deploys or config changes).",
+    inputSchema:{type:"object",properties:{line:{type:"number"},before:{type:"number"},after:{type:"number"}},required:["line"]},
+    execute:i=>{const b=i.before??5,a=i.after??3;const res=L.filter(x=>x.n>=i.line-b&&x.n<=i.line+a).map(x=>({line:x.n,text:x.raw}));trace("get_context",i,res.length+" lines");return res}}];
+  const prompt=`You are an on-call incident investigation agent. Investigate the loaded logs using tools only (never guess). Steps: call log_stats; search for errors/warnings; find the FIRST error and use get_context to see what happened before it (deploys, config changes); search for deploy/config/release keywords if useful. Then answer in this format:\n## Severity\n(P1/P2/P3 + reason)\n## Root Cause\n(cite exact evidence lines with line numbers)\n## Immediate Fix\n(numbered steps, fastest first, include rollback)\n## Prevention\n(2-3 bullets)\n## Ticket Draft\n(Title, Impact, Timeline, Suggested owner)\nBe concise.`;
+  try{
+    const r=await sample(prompt,{tools,cache:false,modelTier:"default",onText:({text})=>{setLoop(3);$("ans").innerHTML=md(text)}});
+    setLoop(4);window._last=r.text;$("ans").innerHTML=md(r.text);$("tm").textContent=`Investigation done in ${((Date.now()-t0)/1000).toFixed(1)}s. Manual log digging: ~30-60 min.`;
+  }catch(e){$("ans").innerHTML='<span class="err">'+esc(e&&e.message||e)+'</span>'}
+  finally{busy=false;$("go").disabled=false}
+}
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(window._last||"");$("cp").textContent="Copied ✓"}catch(e){$("cp").textContent="Copy not allowed here"}};
+$("go").onclick=run;
+</script></body></html>

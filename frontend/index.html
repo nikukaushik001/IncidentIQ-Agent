@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IncidentIQ - Incident Investigator Agent</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #161923;
+      --border: #262b38;
+      --text: #e6e8ef;
+      --muted: #9aa3b2;
+      --accent: #ef4444;
+      --accent2: #7c3aed;
+      --green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ef4444, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #f87171;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0 0 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    button {
+      background: #1c202c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    button:hover {
+      border-color: #4b5563;
+      background: #232836;
+    }
+
+    button.primary {
+      background: linear-gradient(90deg, #ef4444, #7c3aed);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 11px 22px;
+      font-size: 0.95rem;
+      border-radius: 10px;
+    }
+
+    button.primary:hover {
+      opacity: 0.92;
+    }
+
+    button.approve {
+      background: var(--green);
+      border: none;
+      color: #052e16;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 8px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    textarea {
+      width: 100%;
+      height: 210px;
+      background: #0b0d13;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .trace-item {
+      background: #0b0d13;
+      border-left: 3px solid #7c3aed;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 0.83rem;
+    }
+
+    .trace-item code {
+      color: #c4b5fd;
+    }
+
+    .report {
+      background: #0b0d13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+
+    .report h2 {
+      color: #f87171;
+      font-size: 1.02rem;
+      margin: 14px 0 6px;
+    }
+
+    .report h2:first-child {
+      margin-top: 0;
+    }
+
+    .hitl {
+      margin-top: 14px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #0b0d13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    .p-step {
+      flex: 1;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #161923;
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .p-step.active {
+      color: #fff;
+      border-color: #7c3aed;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(124, 58, 237, 0.28));
+      box-shadow: 0 0 12px rgba(124, 58, 237, 0.35);
+    }
+
+    .p-step.done {
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .p-arrow {
+      color: #4b5563;
+      font-size: 0.85rem;
+    }
+    .sticky-head {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 17, 23, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .sticky-head .brand {
+      margin-bottom: 0;
+    }
+    button.export-btn {
+      background: rgba(124, 58, 237, 0.22);
+      border: 1px solid #8b5cf6;
+      color: #ede9fe;
+      font-weight: 600;
+    }
+    button.export-btn:hover {
+      background: rgba(124, 58, 237, 0.38);
+      border-color: #a78bfa;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="sticky-head">
+      <div class="brand">
+        <div class="logo">🚨</div>
+        <div>
+          <h1>IncidentIQ</h1>
+          <div class="subtitle">AI Incident Investigator Agent</div>
+        </div>
+      </div>
+    </div>
+    <p class="desc">
+      Paste production logs. The agent investigates like an on-call engineer: checks stats, searches errors,
+      reads context, then reports root cause, fix and a ticket. (Saves 30–60 min of log digging.)
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="row">
+          <button onclick="loadSample('db')">Sample 1: DB pool exhausted</button>
+          <button onclick="loadSample('oom')">Sample 2: Memory leak</button>
+          <button onclick="loadSample('auth')">Sample 3: Auth outage</button>
+          <label style="cursor:pointer;">
+            <input type="file" id="fileInput" accept=".log,.txt,.json" style="display:none"
+              onchange="uploadFile(event)" />
+            <span
+              style="display:inline-block; padding:8px 14px; border:1px solid var(--border); border-radius:8px; font-size:0.85rem; background:#1c202c;">Upload
+              .log / .json</span>
+          </label>
+        </div>
+        <textarea id="logs" placeholder="Paste logs here: 2026-12-04 10:41:05 ERROR payment-api message..."></textarea>
+        <div class="footer-row">
+          <button class="primary" id="runBtn" onclick="investigate()">Investigate Incident</button>
+          <label style="font-size:0.83rem; color:var(--muted); display:flex; align-items:center; gap:6px;">
+            <input type="checkbox" id="demoMode" /> Offline Demo Mode
+          </label>
+        </div>
+      </div>
+
+      <div class="card" id="resultCard">
+        <div class="pipeline" id="pipeline">
+          <div class="p-step" id="ps-1">1. Read Logs</div><span class="p-arrow">→</span>
+          <div class="p-step" id="ps-2">2. Find Errors</div><span class="p-arrow">→</span>
+          <div class="p-step" id="ps-3">3. Check Changes</div><span class="p-arrow">→</span>
+          <div class="p-step" id="ps-4">4. Explain Cause</div><span class="p-arrow">→</span>
+          <div class="p-step" id="ps-5">5. Approve Fix</div>
+        </div>
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <div class="meta" id="metaInfo" style="margin-bottom:0;"></div>
+          <div id="exportBtns" style="display:none; gap:6px;">
+            <button class="export-btn" onclick="copyReport()">📋 Copy Report</button>
+            <button class="export-btn" onclick="downloadReport()">⬇ Download Report (.md)</button>
+          </div>
+        </div>
+        <div id="traceBox" style="margin-bottom:14px;"></div>
+        <div id="reportBox" class="report">Load a sample on the left and click <b>Investigate Incident</b> to see the
+          live pipeline and report here.</div>
+        <div id="hitlBox" class="hitl" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      db: [
+        "2026-12-04 10:30:00 INFO  deploy-bot Released checkout-service v2.14.0 (config: db.pool.max=5, was 50)",
+        "2026-12-04 10:35:12 INFO  checkout-service Healthcheck OK",
+        "2026-12-04 10:40:01 WARN  checkout-service DB connection wait > 1200ms (active=5/5)",
+        "2026-12-04 10:41:05 ERROR checkout-service HikariPool-1 - Connection is not available, request timed out after 3000ms",
+        "2026-12-04 10:41:09 ERROR payment-api Upstream checkout-service returned HTTP 503",
+        "2026-12-04 10:41:14 ERROR checkout-service HikariPool-1 - Connection is not available, request timed out after 3000ms",
+        "2026-12-04 10:41:20 ERROR checkout-service Failed to persist order #99182: DB pool exhausted",
+        "2026-12-04 10:41:25 ERROR checkout-service HikariPool-1 - Connection is not available, request timed out after 3000ms"
+      ].join("\n"),
+      oom: [
+        "2026-12-04 14:10:00 INFO  deploy-bot Deployed image-processor v1.9.2 (cache.ttl=0, unbounded)",
+        "2026-12-04 14:18:40 WARN  image-processor Heap usage at 84% (3.36GB / 4.00GB)",
+        "2026-12-04 14:22:11 WARN  image-processor GC pause 1840ms",
+        "2026-12-04 14:25:03 ERROR image-processor java.lang.OutOfMemoryError: Java heap space",
+        "2026-12-04 14:25:04 CRITICAL image-processor Pod killed by OOMKiller (exit code 137)"
+      ].join("\n"),
+      auth: [
+        "2026-12-04 09:00:00 INFO  config-sync Updated auth-service JWT_PUBLIC_KEY_ID=key-2026-12",
+        "2026-12-04 09:01:12 ERROR auth-service Token signature verification failed: unknown kid=key-2026-11",
+        "2026-12-04 09:01:15 ERROR api-gateway 401 Unauthorized spike on /v1/orders",
+        "2026-12-04 09:01:19 ERROR auth-service Token signature verification failed: unknown kid=key-2026-11"
+      ].join("\n")
+    };
+
+    let lastReport = "";
+
+    function loadSample(key) {
+      document.getElementById("logs").value = SAMPLES[key];
+    }
+
+    async function uploadFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      document.getElementById("logs").value = data.content || "";
+    }
+
+    function renderMarkdown(md) {
+      return md
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/^## (.+)$/gm, "<h2>$1</h2>")
+        .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
+    function setPipeline(doneUpTo, activeStep) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById("ps-" + i);
+        el.classList.remove("done", "active");
+        if (i <= doneUpTo) el.classList.add("done");
+        else if (i === activeStep) el.classList.add("active");
+      }
+    }
+
+    async function investigate() {
+      const logs = document.getElementById("logs").value.trim();
+      if (!logs) return alert("Please load a sample or paste logs first.");
+      const btn = document.getElementById("runBtn");
+      btn.disabled = true;
+      btn.textContent = "Investigating...";
+      document.getElementById("resultCard").style.display = "block";
+      document.getElementById("traceBox").innerHTML = "";
+      document.getElementById("reportBox").textContent = "Agent investigating...";
+      document.getElementById("hitlBox").style.display = "none";
+      setPipeline(1, 2);
+      const timer = setInterval(() => {
+        const active = document.querySelector(".p-step.active");
+        if (active && active.id === "ps-2") setPipeline(2, 3);
+        else if (active && active.id === "ps-3") setPipeline(3, 4);
+      }, 450);
+
+      try {
+        const res = await fetch("/api/investigate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            logs,
+            demo_mode: document.getElementById("demoMode").checked
+          })
+        });
+        const data = await res.json();
+        clearInterval(timer);
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+
+        setPipeline(4, 5);
+
+        const modeLabel = data.mode === "groq_live" ? "Live Groq" : (data.mode === "anthropic_live" ? "Live Claude" : "Offline Demo");
+        document.getElementById("metaInfo").textContent =
+          `Investigation done in ${data.elapsed_seconds}s • ${data.trace.length} tool calls • ${modeLabel} (${data.model})`;
+
+        document.getElementById("traceBox").innerHTML = data.trace.map(t =>
+          `<div class="trace-item"><b>Step ${t.step}:</b> <code>${t.tool}</code> — ${t.summary} <span style="color:var(--muted)">(${t.duration_ms}ms)</span></div>`
+        ).join("");
+
+        document.getElementById("reportBox").innerHTML = renderMarkdown(data.report_markdown);
+        lastReport = data.report_markdown;
+        document.getElementById("exportBtns").style.display = "flex";
+
+        if (data.remediation) {
+          const r = data.remediation;
+          const hitl = document.getElementById("hitlBox");
+          hitl.style.display = "block";
+          hitl.innerHTML = `
+            <div style="font-weight:700; margin-bottom:6px;">Human-in-the-Loop Approval</div>
+            <div style="font-size:0.85rem; margin-bottom:10px;">
+              <b>Severity:</b> ${r.severity} &nbsp;|&nbsp; <b>Recommended Action:</b> ${r.recommended_action}
+            </div>
+            <button class="approve" onclick='approveAction(${JSON.stringify(r)})'>Approve &amp; Execute Remediation + Create Ticket</button>
+            <div id="approveResult" style="margin-top:8px; font-size:0.85rem;"></div>
+          `;
+        }
+      } catch (err) {
+        clearInterval(timer);
+        document.getElementById("reportBox").textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Investigate Incident";
+      }
+    }
+
+    async function approveAction(rem) {
+      const res = await fetch("/api/approve-action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: rem.title,
+          severity: rem.severity,
+          action_type: rem.recommended_action
+        })
+      });
+      const data = await res.json();
+      setPipeline(5, 0);
+      document.getElementById("approveResult").innerHTML = `<span style="color:var(--green); font-weight:600;">✓ ${data.message}</span>`;
+    }
+
+    async function copyReport() {
+      if (!lastReport) return;
+      await navigator.clipboard.writeText(lastReport);
+      alert("Report copied to clipboard!");
+    }
+
+    function downloadReport() {
+      if (!lastReport) return;
+      const blob = new Blob([lastReport], { type: "text/markdown" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `incident-report-${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+
+</html>
