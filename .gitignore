@@ -1,4 +1,5 @@
 .env
+PRESENTATION.md
 __pycache__/
 *.pyc
 .venv/
